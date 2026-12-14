@@ -1,0 +1,4 @@
+title: Sidebar inbox
+description: Stores when each thread was last opened, so the sidebar-inbox extension shares one idle clock across devices
+mount: sidebar-inbox
+command: ["python3", "server.py", "--port", "$PORT"]

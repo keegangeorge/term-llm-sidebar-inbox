@@ -1,0 +1,562 @@
+/* Sidebar inbox. Rows reuse the native .session-group / .session-row markup,
+   so the active theme (Varnish or core) styles them; this file only adds the
+   hover actions and the Settled shelf. */
+
+/* The native date list stays mounted as a change signal, just hidden. It is
+   hidden from first paint (extension CSS loads before the app renders) so it
+   never flashes in, with its paging spinner, before the inbox mounts. The
+   script sets html.si-off to bring it back if the inbox has no data to show. */
+html:not(.si-off) #sessionGroups > .flat-session-date-groups {
+  display: none !important;
+}
+
+.si-inbox .si-row .session-btn {
+  padding-right: 2.4rem;
+}
+
+/* --- hover action: one small icon (Settle, or Un-settle on the shelf) in
+   the slot where native rows keep their menu. Pin and the rest live in the
+   right-click menu, so a click aimed at the title can't land on them. */
+.si-actions {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  display: flex;
+  transform: translateY(-50%);
+  opacity: 0;
+  visibility: hidden;
+  /* Leaving: hide at once. */
+  transition: opacity 100ms ease, visibility 0s linear 100ms;
+}
+
+/* Arriving: wait a beat before it shows and takes clicks, so moving onto a
+   row and clicking straight away opens the thread instead. */
+.si-row:hover .si-actions {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 120ms ease 200ms, visibility 0s linear 200ms;
+}
+
+.si-row:focus-within .si-actions {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+}
+
+.si-act {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.si-act:hover {
+  background: var(--surface-3, var(--surface-2));
+  color: var(--text);
+}
+
+.si-act:focus-visible {
+  outline: none;
+  box-shadow: var(--vn-ring, 0 0 0 2px var(--accent-blue));
+}
+
+.si-act svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* --- right-click menu */
+.si-menu {
+  position: fixed;
+  z-index: 1000;
+  min-width: 160px;
+  padding: 4px;
+  border: 1px solid var(--vn-glass-border, var(--border-strong));
+  border-radius: 12px;
+  background: var(--vn-menu, var(--surface));
+  box-shadow: var(--vn-glass-shadow, var(--shadow-strong));
+  -webkit-backdrop-filter: var(--vn-glass-blur, none);
+  backdrop-filter: var(--vn-glass-blur, none);
+}
+
+.si-menu[hidden] { display: none; }
+
+.si-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.si-menu-item:hover,
+.si-menu-item:focus-visible {
+  outline: none;
+  background: var(--bg-accent, var(--surface-2));
+}
+
+.si-menu-item svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+}
+
+/* Touch screens have no hover: keep the actions out of the way entirely and
+   rely on opening the thread instead. */
+@media (hover: none) {
+  .si-actions { display: none; }
+}
+
+/* --- Settled shelf */
+.si-shelf {
+  margin: 0.75rem var(--sidebar-row-gutter, 0.25rem) 0.5rem;
+}
+
+.si-shelf-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.si-shelf-toggle:hover {
+  background: var(--bg-accent);
+  color: var(--text);
+}
+
+.si-shelf-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--vn-ring, 0 0 0 2px var(--accent-blue));
+}
+
+.si-shelf-toggle > svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.si-shelf-count {
+  color: var(--vn-text-subtle, var(--text-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.si-grow { flex: 1; }
+
+.si-shelf-hint {
+  color: var(--vn-text-subtle, var(--text-muted));
+  font-size: 0.6875rem;
+}
+
+.si-chevron {
+  display: inline-flex;
+  transition: transform 160ms var(--vn-ease, ease);
+}
+
+.si-chevron svg {
+  width: 12px;
+  height: 12px;
+}
+
+.si-shelf[data-open] .si-chevron { transform: rotate(90deg); }
+
+.si-shelf-list {
+  margin-top: 0.35rem;
+}
+
+/* Settled rows sit inside the shelf's own gutter. */
+.si-shelf-list .session-row { margin-inline: 0; }
+.si-shelf-list .session-title { color: var(--text-muted); }
+
+.si-more {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.45rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.si-more:hover {
+  background: var(--bg-accent);
+  color: var(--text);
+}
+
+.si-empty {
+  padding: 0.75rem 0.9rem;
+}
+
+/* --- pin marker on the native Pinned rows. Drawn on the button so it sits
+   beside the title's own ::before status dot instead of replacing it. */
+.sidebar-pinned-group .session-btn {
+  position: relative;
+}
+
+.sidebar-pinned-group .session-title {
+  padding-left: 17px;
+}
+
+.sidebar-pinned-group .session-btn::before {
+  content: "";
+  position: absolute;
+  top: calc(0.5rem + (0.8125rem * 1.35 - 12px) / 2);
+  left: var(--sidebar-row-padding-inline, 0.75rem);
+  width: 12px;
+  height: 12px;
+  background: var(--text-muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13.5V18M7.5 3h5l-.8 5.5 3.3 3H5l3.3-3z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13.5V18M7.5 3h5l-.8 5.5 3.3 3H5l3.3-3z'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.sidebar-pinned-group .session-btn.active::before {
+  background: var(--text);
+}
+
+/* --- entrance: a short staggered rise on first paint of each page load, so
+   the sidebar settles in instead of popping. The script removes si-enter
+   after it plays, so later updates never re-animate. */
+@keyframes si-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.si-inbox.si-enter h3,
+.si-inbox.si-enter .session-row,
+.si-inbox.si-enter .si-shelf {
+  animation: si-in 320ms var(--vn-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  animation-delay: calc(var(--si-i, 0) * 22ms + var(--si-t, 0ms));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .si-inbox.si-enter h3,
+  .si-inbox.si-enter .session-row,
+  .si-inbox.si-enter .si-shelf {
+    animation: none;
+  }
+}
+
+/* --- menu extras: separator, hints, notes, rename field */
+.si-menu { max-width: 340px; }
+
+.si-menu-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.si-menu-hint {
+  flex: none;
+  color: var(--vn-text-subtle, var(--text-muted));
+  font-size: 0.6875rem;
+}
+
+.si-menu-item:disabled {
+  cursor: default;
+  color: var(--text-muted);
+}
+
+.si-menu-item:disabled:hover { background: transparent; }
+
+.si-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}
+
+.si-menu-note {
+  padding: 6px 10px 4px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.si-menu-back { color: var(--text-muted); }
+
+.si-rename {
+  display: flex;
+  gap: 6px;
+  padding: 2px;
+}
+
+.si-rename-input {
+  flex: 1;
+  min-width: 0;
+  width: 220px;
+  padding: 6px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-accent, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.si-rename-input:focus {
+  outline: none;
+  box-shadow: var(--vn-ring, 0 0 0 2px var(--accent-blue));
+}
+
+.si-rename-save {
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--vn-accent, var(--accent-blue));
+  color: var(--vn-on-accent, #fff);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* --- followed-PR chip on the meta line */
+.si-pr {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-right: 2px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--bg-accent);
+  color: var(--text-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  vertical-align: 0.05em;
+}
+
+.si-pr svg {
+  width: 10px;
+  height: 10px;
+}
+
+.si-pr-open { background: color-mix(in srgb, var(--accent-green, #4ade80) 14%, transparent); color: var(--accent-green, #4ade80); }
+.si-pr-merged { background: color-mix(in srgb, #a371f7 16%, transparent); color: #a371f7; }
+.si-pr-closed { background: color-mix(in srgb, var(--danger, #f87171) 14%, transparent); color: var(--danger, #f87171); }
+
+/* Two small icons share the slot. Titles keep the native width and fade out
+   under the icons only while they show. */
+.si-actions { gap: 2px; }
+
+/* The fade sits on the text, not the button, so the hover background still
+   runs the full width of the row. */
+.si-row:hover .session-title,
+.si-row:hover .session-meta,
+.si-row:focus-within .session-title,
+.si-row:focus-within .session-meta {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2.4rem), transparent calc(100% - 1.3rem));
+  mask-image: linear-gradient(90deg, #000 calc(100% - 2.4rem), transparent calc(100% - 1.3rem));
+}
+
+/* --- native ⋯ menu proxy. While it is open the hidden native list is laid
+   out again, out of flow and invisible, so the chosen native row (pinned over
+   the extension's row by the script) can drop its real menu down. Only the
+   menu itself is visible and clickable. */
+html.si-proxy-open:not(.si-off) #sessionGroups > .flat-session-date-groups {
+  display: block !important;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+html.si-proxy-open [data-si-proxy] .session-menu {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* The appended Follow PR entry matches the native items around it. */
+.session-menu .si-native-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}
+
+.session-menu .si-native-follow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.si-native-follow-label {
+  flex: 1;
+  text-align: left;
+}
+
+.session-menu .si-native-follow:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+html.si-proxy-open [data-si-proxy] .session-menu:focus { outline: none; }
+
+/* --- Parked */
+.si-park-date .si-rename-input { width: 150px; color-scheme: light dark; }
+.si-shelf + .si-shelf { margin-top: 0.4rem; }
+
+/* --- Parked looks different from Settled: a solid, accent-tinted box for
+   "coming back", against Settled's plain dashed "done". */
+.si-parked .si-shelf-toggle {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--vn-accent, var(--accent-blue)) 35%, transparent);
+  background: color-mix(in srgb, var(--vn-accent, var(--accent-blue)) 7%, transparent);
+  color: var(--text);
+}
+
+.si-parked .si-shelf-toggle:hover {
+  background: color-mix(in srgb, var(--vn-accent, var(--accent-blue)) 12%, transparent);
+}
+
+.si-parked .si-shelf-toggle > svg,
+.si-parked .si-shelf-hint {
+  color: var(--vn-accent, var(--accent-blue));
+}
+
+/* --- drawer: an open shelf's outline wraps its rows too. */
+.si-shelf[data-open] {
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  padding-bottom: 4px;
+}
+
+.si-shelf[data-open] > .si-shelf-toggle {
+  border-color: transparent;
+  background: transparent;
+}
+
+.si-shelf[data-open] .si-shelf-list {
+  margin-top: 0;
+  padding: 0 2px;
+}
+
+.si-parked[data-open] {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--vn-accent, var(--accent-blue)) 35%, transparent);
+  background: color-mix(in srgb, var(--vn-accent, var(--accent-blue)) 4%, transparent);
+}
+
+/* --- "+N today" on Settled when something settled since midnight. */
+.si-shelf-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-green, #4ade80) 14%, transparent);
+  color: var(--accent-green, #4ade80);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- PR chip status: the most urgent fact about an open PR. */
+.si-pr-status {
+  margin-left: 3px;
+  padding-left: 5px;
+  border-left: 1px solid currentColor;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.si-pr-draft { background: var(--bg-accent); color: var(--text-muted); }
+.si-pr-bad { background: color-mix(in srgb, var(--danger, #f87171) 14%, transparent); color: var(--danger, #f87171); }
+.si-pr-warn { background: color-mix(in srgb, var(--accent-amber, #fbbf24) 14%, transparent); color: var(--accent-amber, #fbbf24); }
+.si-pr-pending { background: var(--bg-accent); color: var(--text-muted); }
+.si-pr-good { background: color-mix(in srgb, var(--accent-green, #4ade80) 14%, transparent); color: var(--accent-green, #4ade80); }
+
+/* --- undo toast */
+.si-toast {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(360px, calc(100vw - 28px));
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--vn-glass-border, var(--border-strong));
+  border-radius: 12px;
+  background: var(--vn-menu, var(--surface));
+  box-shadow: var(--vn-glass-shadow, var(--shadow-strong));
+  -webkit-backdrop-filter: var(--vn-glass-blur, none);
+  backdrop-filter: var(--vn-glass-blur, none);
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 160ms ease, transform 200ms var(--vn-ease, ease);
+}
+
+.si-toast.si-toast-in { opacity: 1; transform: none; }
+.si-toast[hidden] { display: none; }
+
+.si-toast-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.si-toast-text b { color: var(--text); font-weight: 600; }
+
+.si-toast-undo {
+  flex: none;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--vn-accent, var(--accent-blue)) 16%, transparent);
+  color: var(--vn-accent, var(--accent-blue));
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.si-toast-undo:hover { background: color-mix(in srgb, var(--vn-accent, var(--accent-blue)) 26%, transparent); }
+
+.si-toast-undo:focus-visible {
+  outline: none;
+  box-shadow: var(--vn-ring, 0 0 0 2px var(--accent-blue));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .si-toast { transition: none; }
+}

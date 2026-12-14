@@ -1,0 +1,5 @@
+title: Sidebar inbox
+description: Replaces the date groups with Frequent and Active sections and a Settled shelf. Settle archives a thread; threads idle 14 days settle automatically.
+format_version: 1
+css: style.css
+js: main.js
