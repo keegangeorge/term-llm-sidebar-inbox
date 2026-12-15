@@ -8,6 +8,14 @@ A [term-llm](https://github.com/term-llm/term-llm) web UI extension that treats 
 
 Settling a thread archives it on the server, so it follows you across devices. Threads that sit idle for 14 days settle on their own. A thread's menu can also park it until a date (tomorrow, next Monday, in 2 weeks, in a month) or follow a GitHub PR linked in the thread, so it settles once the PR merges.
 
+![The sidebar with Frequent, Active and Settled sections and a followed PR](.github/overview.png)
+
+| Thread menu |
+| --- |
+| ![A thread's menu with Park, Park until and Unfollow PR](.github/menu.png) |
+
+_Fictional threads and PR on a throwaway server, stock term-llm UI._
+
 ## Install
 
 Run these on the machine that serves your term-llm web UI, as the same user.
