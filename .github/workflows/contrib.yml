@@ -1,0 +1,48 @@
+name: Contrib sync
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Preview term-llm-contrib changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Apply the proposed merge to a disposable contrib checkout
+        shell: bash
+        run: |
+          name=${GITHUB_REPOSITORY#*/term-llm-}
+          url=https://github.com/term-llm/term-llm-contrib.git
+          git fetch --quiet --no-tags "$url" main
+          if ! git cat-file -e "FETCH_HEAD:extensions/$name/README.md" 2>/dev/null; then
+            # Until the initial import lands, preview against the snapshot in PR #9.
+            git fetch --quiet --no-tags "$url" f1c821cfe02788cb0e8a1b8bb19e67bb038a77ee
+            echo 'Preview based on the initial import in contrib PR #9.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          git worktree add --quiet --detach "$RUNNER_TEMP/contrib" FETCH_HEAD
+          cd "$RUNNER_TEMP/contrib"
+          python3 "$GITHUB_WORKSPACE/.github/scripts/preview.py" "$name" "$GITHUB_SHA"
+          if git diff --cached --quiet; then
+            echo 'No extension changes to sync.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '### Pending term-llm-contrib update' >> "$GITHUB_STEP_SUMMARY"
+            echo 'The patch applies cleanly. Download the preview patch below. The final draft uses the merged commit.' >> "$GITHUB_STEP_SUMMARY"
+            git diff --cached --stat | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+            git diff --cached --stat
+            git diff --cached --binary > "$RUNNER_TEMP/contrib-preview.patch"
+          fi
+      - name: Attach preview patch if the extension changed
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: contrib-preview
+          path: ${{ runner.temp }}/contrib-preview.patch
+          if-no-files-found: ignore
+          retention-days: 7
