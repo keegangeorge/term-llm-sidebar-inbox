@@ -23,6 +23,12 @@ Run these on the machine that serves your term-llm web UI, as the same user.
 1. Install the extension:
 
    ```bash
+   term-llm extensions install sidebar-inbox
+   ```
+
+   On term-llm versions before 0.9.172, use the full GitHub source instead:
+
+   ```bash
    term-llm extensions install keegangeorge/term-llm-sidebar-inbox
    ```
 
